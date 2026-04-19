@@ -1,0 +1,34 @@
+# Python dependencies for Auto_job_applier_linkedIn
+# Install:  pip install -r requirements.txt
+#
+# Note: This file is for pip packages only. System setup (e.g. adding Python and
+# Chrome to PATH on Windows) is described in README.md — those are not pip packages.
+
+# Browser automation
+selenium>=4.15.0
+undetected-chromedriver>=3.5.0
+
+# UI automation (dialogs, keep-awake key taps)
+PyAutoGUI>=0.9.54
+# Helps PyAutoGUI on some systems (screenshots / image matching)
+Pillow>=10.0.0
+
+# Packaging / build helpers (often already present)
+setuptools>=69.0.0
+
+# Optional AI: OpenAI-compatible API (OpenAI, DeepSeek, etc.)
+openai>=1.40.0
+
+# Optional AI: Google Gemini
+google-generativeai>=0.8.0
+
+# HR export (hrAiBot.py → ai_hr_info_list.xlsx)
+openpyxl>=3.1.0
+
+# Optional: Flask UI (app.py)
+Flask>=3.0.0
+flask-cors>=4.0.0
+
+# Optional: resume generator modules (python-docx / fpdf2)
+python-docx>=1.1.0
+fpdf2>=2.7.0
