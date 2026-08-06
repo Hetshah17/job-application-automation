@@ -1,28 +1,42 @@
 """LinkedIn job search terms and filters (local project)."""
 
-
 ###################################################### LINKEDIN SEARCH PREFERENCES ######################################################
 
 # These Sentences are Searched in LinkedIn
 # Enter your search terms inside '[ ]' with quotes ' "searching title" ' for each search followed by comma ', ' Eg: ["Software Engineer", "Software Developer", "Selenium Developer"]
 search_terms = [
-    "entry-level software engineer remote posted in the past week",
+    "entry-level Full Stack Developer posted in the past week",
 ]
 
-# Search location, this will be filled in "City, state, or zip code" search box. If left empty as "", tool will not fill it.
-# search_location = "United States"  # Some valid examples: "", "United States", "India", "Chicago, Illinois, United States", etc.
+# LinkedIn geoId for the search-results URL (used when use_search_results_url = True).
+# Find it in your browser URL after picking a location on linkedin.com/jobs (e.g. Karnataka → 100811329).
+search_geo_id = "100811329"
+
+# Human-readable location label (for logs only when using search-results URLs).
+search_location = "Karnataka, India"
+
+# Legacy UI-only: filled in the "City, state, or zip code" box when use_search_results_url = False.
+# search_location = "United States"
 # search_location = "Canada"
-search_location = "India"
+# search_location = "India"
+
+# Use LinkedIn's newer /jobs/search-results/ page with filters encoded in the URL (recommended).
+use_search_results_url = True
+
+# Optional salary filter for search-results URLs (value of f_SAL, not the full query key).
+# Example from LinkedIn URL: f_SAL=f_SA_id_227001%3A276001 → set salary_url_param below.
+# Leave "" to omit salary filter.
+salary_url_param = "f_SA_id_227001:276001"
 
 # Jobs to process per keyword before moving on
-switch_number = 120                # Only numbers greater than 0... Don't put in quotes
+switch_number = 120  # Only numbers greater than 0... Don't put in quotes
 
 # Do you want to randomize the search order for search_terms?
-randomize_search_order = False     # True of False, Note: True or False are case-sensitive
+randomize_search_order = False  # True of False, Note: True or False are case-sensitive
 
 
 # >>>>>>>>>>> Job Search Filters <<<<<<<<<<<
-''' 
+""" 
 You could set your preferences or leave them as empty to not select options except for 'True or False' options. Below are some valid examples for leaving them empty:
 This is below format: QUESTION = VALID_ANSWER
 
@@ -36,68 +50,84 @@ This is below format: QUESTION = VALID_ANSWER
 * question_2 = ["answer1", "answer2"]     # (multiple select) "answer1", "answer2", "answer3" or ([] to not select). Note that answers must be in [] and are case sensitive.
 * question_3 = ["answer1", "Random AnswER"]     # (dynamic multiple select) "answer1", "answer2", "answer3" or ([] to not select). Note that answers must be in [] and need not match the available options.
 
-'''
+"""
 
-sort_by = ""                      # "Most recent", "Most relevant" or ("" to not select)
-date_posted = "Past week"         # "Any time", "Past month", "Past week", "Past 24 hours" or ("" to not select)
-salary = ""                        # India listings often omit USD bands; leave "" unless you use a region where this filter works well.
+sort_by = ""  # "Most recent", "Most relevant" or ("" to not select)
+date_posted = "Past week"  # "Any time", "Past month", "Past week", "Past 24 hours" or ("" to not select)
+salary = (
+    ""  # India listings often omit USD bands; leave "" unless you use a region where this filter works well.
+)
 
-easy_apply_only = False            # False = all jobs (matches UI without Easy Apply chip); True = Easy Apply only
+easy_apply_only = False  # False = all jobs (matches UI without Easy Apply chip); True = Easy Apply only
 
-experience_level = ["Entry level"]  # (multiple select) "Internship", "Entry level", "Associate", "Mid-Senior level", "Director", "Executive"
-job_type = []                       # (multiple select) "Full-time", "Part-time", "Contract", "Temporary", "Volunteer", "Internship", "Other"
-on_site = ["Remote"]                # (multiple select) "On-site", "Remote", "Hybrid"
+experience_level = (
+    []
+)  # (multiple select) "Internship", "Entry level", "Associate", "Mid-Senior level", "Director", "Executive"
+job_type = (
+    []
+)  # (multiple select) "Full-time", "Part-time", "Contract", "Temporary", "Volunteer", "Internship", "Other"
+on_site = []  # (multiple select) "On-site", "Remote", "Hybrid"
 
-companies = []                     # (dynamic multiple select) make sure the name you type in list exactly matches with the company name you're looking for, including capitals. 
-                                   # Eg: "7-eleven", "Google","X, the moonshot factory","YouTube","CapitalG","Adometry (acquired by Google)","Meta","Apple","Byte Dance","Netflix", "Snowflake","Mineral.ai","Microsoft","JP Morgan","Barclays","Visa","American Express", "Snap Inc", "JPMorgan Chase & Co.", "Tata Consultancy Services", "Recruiting from Scratch", "Epic", and so on...
+companies = (
+    []
+)  # (dynamic multiple select) make sure the name you type in list exactly matches with the company name you're looking for, including capitals.
+# Eg: "7-eleven", "Google","X, the moonshot factory","YouTube","CapitalG","Adometry (acquired by Google)","Meta","Apple","Byte Dance","Netflix", "Snowflake","Mineral.ai","Microsoft","JP Morgan","Barclays","Visa","American Express", "Snap Inc", "JPMorgan Chase & Co.", "Tata Consultancy Services", "Recruiting from Scratch", "Epic", and so on...
 # location = ["United States"]       # (dynamic multiple select)
 # location = ["Canada"]
-location = ["India"]
-industry = []                      # (dynamic multiple select)
-job_function = []                  # (dynamic multiple select)
-job_titles = []                    # (dynamic multiple select)
-benefits = []                      # (dynamic multiple select)
-commitments = []                   # (dynamic multiple select)
+location = []  # UI-only filter (ignored when use_search_results_url = True)
+industry = []  # (dynamic multiple select)
+job_function = []  # (dynamic multiple select)
+job_titles = []  # (dynamic multiple select)
+benefits = []  # (dynamic multiple select)
+commitments = []  # (dynamic multiple select)
 
-under_10_applicants = False        # True or False, Note: True or False are case-sensitive
-in_your_network = False            # True or False, Note: True or False are case-sensitive
-fair_chance_employer = False       # True or False, Note: True or False are case-sensitive
+under_10_applicants = False  # True or False, Note: True or False are case-sensitive
+in_your_network = False  # True or False, Note: True or False are case-sensitive
+fair_chance_employer = False  # True or False, Note: True or False are case-sensitive
 
 
 ## >>>>>>>>>>> RELATED SETTING <<<<<<<<<<<
 
 # Pause after applying filters to let you modify the search results and filters?
-pause_after_filters = True         # True or False, Note: True or False are case-sensitive
+pause_after_filters = True  # True or False, Note: True or False are case-sensitive
 
 ##
-
-
 
 
 ## >>>>>>>>>>> SKIP IRRELEVANT JOBS <<<<<<<<<<<
- 
+
 # Avoid applying to these companies, and companies with these bad words in their 'About Company' section...
-about_company_bad_words = ["Crossover"]       # (dynamic multiple search) or leave empty as []. Ex: ["Staffing", "Recruiting", "Name of Company you don't want to apply to"]
+about_company_bad_words = [
+    "Crossover"
+]  # (dynamic multiple search) or leave empty as []. Ex: ["Staffing", "Recruiting", "Name of Company you don't want to apply to"]
 
 # Skip checking for `about_company_bad_words` for these companies if they have these good words in their 'About Company' section... [Exceptions, For example, I want to apply to "Robert Half" although it's a staffing company]
-about_company_good_words = []      # (dynamic multiple search) or leave empty as []. Ex: ["Robert Half", "Dice"]
+about_company_good_words = []  # (dynamic multiple search) or leave empty as []. Ex: ["Robert Half", "Dice"]
 
 # Avoid applying to these companies if they have these bad words in their 'Job Description' section...  (In development)
 bad_words = [
-    "US Citizen", "USA Citizen", "US Citizenship", "Green Card", "GC Required",
-    "No C2C", "No Corp2Corp",
-    ".NET", "Embedded Programming", "PHP", "Ruby", "CNC",
-    "Security Clearance", "TS/SCI",
-]                     # (dynamic multiple search) or leave empty as []. Case Insensitive. Ex: ["word_1", "phrase 1", "word word", "polygraph", "US Citizenship", "Security Clearance"]
+    "US Citizen",
+    "USA Citizen",
+    "US Citizenship",
+    "Green Card",
+    "GC Required",
+    "No C2C",
+    "No Corp2Corp",
+    ".NET",
+    "Embedded Programming",
+    "PHP",
+    "Ruby",
+    "CNC",
+    "Security Clearance",
+    "TS/SCI",
+]  # (dynamic multiple search) or leave empty as []. Case Insensitive. Ex: ["word_1", "phrase 1", "word word", "polygraph", "US Citizenship", "Security Clearance"]
 
 # Do you have an active Security Clearance? (True for Yes and False for No)
-security_clearance = False         # True or False, Note: True or False are case-sensitive
+security_clearance = False  # True or False, Note: True or False are case-sensitive
 
 # Do you have a Masters degree? (True for Yes and False for No). If True, the tool will apply to jobs containing the word 'master' in their job description and if it's required experience <= current_experience + 2 and current_experience is not set as -1.
-did_masters = False                # BE (CSE); not a Master's — set True only if you hold an MS/M.Tech etc.
+did_masters = False  # BE (CSE); not a Master's — set True only if you hold an MS/M.Tech etc.
 
 # Avoid applying to jobs if their required experience is above your current_experience. (Set value as -1 if you want to apply to all ignoring their required experience...)
-current_experience = 2             # ~2 years FTE (align with resume); use -1 to ignore JD experience hints
+current_experience = 2  # ~2 years FTE (align with resume); use -1 to ignore JD experience hints
 ##
-
-

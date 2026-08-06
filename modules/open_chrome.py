@@ -7,23 +7,34 @@ import subprocess
 import sys
 
 from modules.helpers import get_default_temp_profile, make_directories
-from config.settings import run_in_background, stealth_mode, disable_extensions, safe_mode, file_name, failed_file_name, logs_folder_path, generated_resume_path, uc_chrome_major_version
+from config.settings import (
+    run_in_background,
+    stealth_mode,
+    disable_extensions,
+    safe_mode,
+    file_name,
+    failed_file_name,
+    logs_folder_path,
+    generated_resume_path,
+    uc_chrome_major_version,
+)
 from config.questions import default_resume_path
+
 if stealth_mode:
     import undetected_chromedriver as uc
-else: 
+else:
     from selenium import webdriver
     from selenium.webdriver.chrome.options import Options
-    # from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from modules.helpers import find_default_profile_directory, critical_error_log, print_lg
 from selenium.common.exceptions import SessionNotCreatedException
 
 
-def _windows_chrome_major_from_registry() -> int | None:
+def windows_chrome_major_from_registry() -> int | None:
     try:
         import winreg
+
         for hive, subkey in (
             (winreg.HKEY_CURRENT_USER, r"Software\Google\Chrome\BLBeacon"),
             (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Google\Chrome\BLBeacon"),
@@ -42,12 +53,12 @@ def _windows_chrome_major_from_registry() -> int | None:
     return None
 
 
-def _detect_installed_chrome_major() -> int | None:
-    '''
+def detect_installed_chrome_major() -> int | None:
+    """
     Read major Chrome/Chromium version from the installed browser (avoids uc downloading wrong ChromeDriver).
-    '''
+    """
     if sys.platform.startswith("win"):
-        reg_ver = _windows_chrome_major_from_registry()
+        reg_ver = windows_chrome_major_from_registry()
         if reg_ver is not None:
             return reg_ver
 
@@ -101,13 +112,25 @@ def _detect_installed_chrome_major() -> int | None:
 
 
 def createChromeSession(isRetry: bool = False):
-    make_directories([file_name,failed_file_name,logs_folder_path+"/screenshots",default_resume_path,generated_resume_path+"/temp"])
+    make_directories(
+        [
+            file_name,
+            failed_file_name,
+            logs_folder_path + "/screenshots",
+            default_resume_path,
+            generated_resume_path + "/temp",
+        ]
+    )
     # Set up WebDriver with Chrome Profile
     options = uc.ChromeOptions() if stealth_mode else Options()
-    if run_in_background:   options.add_argument("--headless")
-    if disable_extensions:  options.add_argument("--disable-extensions")
+    if run_in_background:
+        options.add_argument("--headless")
+    if disable_extensions:
+        options.add_argument("--disable-extensions")
 
-    print_lg("IF YOU HAVE MORE THAN 10 TABS OPENED, PLEASE CLOSE OR BOOKMARK THEM! Or it's highly likely that application will just open browser and not do anything!")
+    print_lg(
+        "IF YOU HAVE MORE THAN 10 TABS OPENED, PLEASE CLOSE OR BOOKMARK THEM! Or it's highly likely that application will just open browser and not do anything!"
+    )
     profile_dir = find_default_profile_directory()
     if isRetry:
         print_lg("Will login with a guest profile, browsing history will not be saved in the browser!")
@@ -122,29 +145,31 @@ def createChromeSession(isRetry: bool = False):
             print_lg(f"Warning: could not create guest profile dir {guest_dir}: {e}")
         options.add_argument(f"--user-data-dir={guest_dir}")
     if stealth_mode:
-        # try: 
-        #     driver = uc.Chrome(driver_executable_path="C:\\Program Files\\Google\\Chrome\\chromedriver-win64\\chromedriver.exe", options=options)
-        # except (FileNotFoundError, PermissionError) as e: 
-        #     print_lg("(Undetected Mode) Got '{}' when using pre-installed ChromeDriver.".format(type(e).__name__)) 
-            print_lg("Downloading Chrome Driver... This may take some time. Undetected mode requires download every run!")
-            uc_kw: dict = {"options": options}
-            v_main = uc_chrome_major_version
-            if v_main is None:
-                v_main = _detect_installed_chrome_major()
-                if v_main is not None:
-                    print_lg(f"Auto-detected Chrome major version for driver match: {v_main}")
+        print_lg(
+            "Downloading Chrome Driver... This may take some time. Undetected mode requires download every run!"
+        )
+        uc_kw: dict = {"options": options}
+        v_main = uc_chrome_major_version
+        if v_main is None:
+            v_main = detect_installed_chrome_major()
             if v_main is not None:
-                uc_kw["version_main"] = v_main
-            elif uc_chrome_major_version is None:
-                print_lg("Could not detect Chrome version; undetected_chromedriver will guess (set uc_chrome_major_version in settings.py if driver mismatches).")
-            if sys.platform.startswith("win"):
-                uc_kw["use_subprocess"] = True
-            driver = uc.Chrome(**uc_kw)
-    else: driver = webdriver.Chrome(options=options) #, service=Service(executable_path="C:\\Program Files\\Google\\Chrome\\chromedriver-win64\\chromedriver.exe"))
+                print_lg(f"Auto-detected Chrome major version for driver match: {v_main}")
+        if v_main is not None:
+            uc_kw["version_main"] = v_main
+        elif uc_chrome_major_version is None:
+            print_lg(
+                "Could not detect Chrome version; undetected_chromedriver will guess (set uc_chrome_major_version in settings.py if driver mismatches)."
+            )
+        if sys.platform.startswith("win"):
+            uc_kw["use_subprocess"] = True
+        driver = uc.Chrome(**uc_kw)
+    else:
+        driver = webdriver.Chrome(options=options)
     driver.maximize_window()
     wait = WebDriverWait(driver, 5)
     actions = ActionChains(driver)
     return options, driver, actions, wait
+
 
 try:
     options, driver, actions, wait = None, None, None, None
@@ -157,11 +182,14 @@ except Exception as e:
         "Chrome or the driver failed to start. Update Chrome, check your network, "
         "and try setting safe_mode = True in config/settings.py if problems continue."
     )
-    if isinstance(e,TimeoutError): msg = "Couldn't download Chrome-driver. Set stealth_mode = False in config!"
+    if isinstance(e, TimeoutError):
+        msg = "Couldn't download Chrome-driver. Set stealth_mode = False in config!"
     print_lg(msg)
     critical_error_log("In Opening Chrome", e)
     from pyautogui import alert
+
     alert(msg, "Error in opening chrome")
-    try: driver.quit()
-    except NameError: exit()
-    
+    try:
+        driver.quit()
+    except NameError:
+        exit()

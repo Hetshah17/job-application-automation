@@ -10,5 +10,6 @@ old
 
 .venv
 apikeys.py
+.env
 
 .txt

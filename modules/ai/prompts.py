@@ -3,7 +3,7 @@
 ##> Common Response Formats
 # JSON schema shape: array of strings, e.g. ["string1", "string2"]
 array_of_strings = {"type": "array", "items": {"type": "string"}}
-#<
+# <
 
 
 ##> Extract Skills
@@ -82,14 +82,14 @@ extract_skills_response_format = {
                 "required_skills",
                 "nice_to_have",
             ],
-            "additionalProperties": False
+            "additionalProperties": False,
         },
     },
 }
 """
 Response schema for `extract_skills` function
 """
-#<
+# <
 
 ##> ------ Dheeraj Deshwal : dheeraj9811 Email:dheeraj20194@iiitd.ac.in/dheerajdeshwal9811@gmail.com - Feature ------
 ##> Answer Questions
@@ -111,4 +111,4 @@ Respond concisely based on the type of question:
 **QUESTION Strat from here:**  
 {}
 """
-#<
+# <
